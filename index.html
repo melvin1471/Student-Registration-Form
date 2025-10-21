@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLCC Student Registration Form</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      margin: 0;
+      padding: 0;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 50px auto;
+      background: #1e293b;
+      padding: 30px 40px;
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+      position: relative;
+      z-index: 1;
+    }
+
+    h2 {
+      text-align: center;
+      color: #38bdf8;
+      margin-bottom: 25px;
+      letter-spacing: 1px;
+    }
+
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border: none;
+      border-radius: 6px;
+      background: #334155;
+      color: #f1f5f9;
+      box-sizing: border-box;
+    }
+
+    input::placeholder {
+      color: #94a3b8;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid #38bdf8;
+      background: #475569;
+    }
+
+    button {
+      background-color: #38bdf8;
+      color: #0f172a;
+      padding: 12px;
+      margin-top: 18px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+      font-weight: 700;
+      font-size: 15px;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background-color: #0ea5e9;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 30px;
+      background: #1e293b;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      border: 1px solid #334155;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #334155;
+      color: #38bdf8;
+    }
+
+    td {
+      color: #e2e8f0;
+    }
+
+    .message {
+      text-align: center;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    .success { color: #22c55e; }
+    .error { color: #ef4444; }
+
+    /* Watermark at the bottom */
+    .watermark {
+      position: fixed;
+      bottom: 10px;
+      right: 20px;
+      color: rgba(56, 189, 248, 0.15);
+      font-size: 28px;
+      font-weight: 700;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+    }
+
+    @media (max-width: 700px) {
+      .container {
+        margin: 20px;
+        padding: 25px;
+      }
+      table, th, td {
+        font-size: 13px;
+      }
+      .watermark {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>LLCC Student Registration Form</h2>
+    <form id="studentForm">
+      <label for="studentID">Student ID:</label>
+      <input type="text" id="studentID" required placeholder="Enter your student ID">
+
+      <label for="firstName">First Name:</label>
+      <input type="text" id="firstName" required placeholder="Enter your first name">
+
+      <label for="lastName">Last Name:</label>
+      <input type="text" id="lastName" required placeholder="Enter your last name">
+
+      <label for="email">Email:</label>
+      <input type="email" id="email" required placeholder="Enter your email">
+
+      <label for="course">Course:</label>
+      <select id="course" required>
+        <option value="">-- Select Course --</option>
+        <option>Bachelor of Science in Information Technology</option>
+        <option>Bachelor of Industrial Technology</option>
+        <option>Bachelor of Science in Computer Science</option>
+        <option>Bachelor of Science in Electronics</option>
+      </select>
+
+      <label for="yearLevel">Year Level:</label>
+      <select id="yearLevel" required>
+        <option value="">-- Select Year Level --</option>
+        <option>1st Year</option>
+        <option>2nd Year</option>
+        <option>3rd Year</option>
+        <option>4th Year</option>
+      </select>
+
+      <label for="password">Password:</label>
+      <input type="password" id="password" required placeholder="Enter your password">
+
+      <button type="submit">Register Student</button>
+    </form>
+
+    <div id="message" class="message"></div>
+
+    <h2>Registered Students</h2>
+    <table id="studentsTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Full Name</th>
+          <th>Email</th>
+          <th>Course</th>
+          <th>Year</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="watermark">Melvin Dungog</div>
+
+  <script>
+    const form = document.getElementById('studentForm');
+    const message = document.getElementById('message');
+    const studentsTable = document.getElementById('studentsTable').querySelector('tbody');
+
+    window.onload = function() {
+      localStorage.removeItem('llcc_students');
+      displayStudents();
+    };
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const studentID = document.getElementById('studentID').value.trim();
+      const firstName = document.getElementById('firstName').value.trim();
+      const lastName = document.getElementById('lastName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const course = document.getElementById('course').value;
+      const yearLevel = document.getElementById('yearLevel').value;
+      const password = document.getElementById('password').value;
+
+      if (!studentID || !firstName || !lastName || !email || !course || !yearLevel || !password) {
+        showMessage('Please fill in all fields.', 'error');
+        return;
+      }
+
+      if (!/^[^@]+@[^@]+\.[^@]+$/.test(email)) {
+        showMessage('Please enter a valid email address.', 'error');
+        return;
+      }
+
+      let students = JSON.parse(localStorage.getItem('llcc_students')) || [];
+
+      if (students.some(s => s.studentID === studentID)) {
+        showMessage('Student ID already registered.', 'error');
+        return;
+      }
+      if (students.some(s => s.email === email)) {
+        showMessage('Email already registered.', 'error');
+        return;
+      }
+
+      const newStudent = { studentID, firstName, lastName, email, course, yearLevel, password };
+      students.push(newStudent);
+      localStorage.setItem('llcc_students', JSON.stringify(students));
+
+      showMessage('Student registered successfully!', 'success');
+      form.reset();
+      displayStudents();
+    });
+
+    function displayStudents() {
+      const students = JSON.parse(localStorage.getItem('llcc_students')) || [];
+      studentsTable.innerHTML = '';
+
+      students.forEach(student => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${student.studentID}</td>
+          <td>${student.firstName} ${student.lastName}</td>
+          <td>${student.email}</td>
+          <td>${student.course}</td>
+          <td>${student.yearLevel}</td>
+        `;
+        studentsTable.appendChild(row);
+      });
+    }
+
+    function showMessage(msg, type) {
+      message.textContent = msg;
+      message.className = 'message ' + type;
+      setTimeout(() => message.textContent = '', 4000);
+    }
+  </script>
+</body>
+</html>
